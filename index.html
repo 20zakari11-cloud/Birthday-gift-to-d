@@ -1,247 +1,265 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Heart and Star Animation</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Import map for three.js modules -->
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
-        }
-      }
-    </script>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نصوص مع ثلوج وورود</title>
 
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade:wght@400;700&display=swap" rel="stylesheet">
 
-      body {
-        max-width: 100vw;
-        overflow-x: hidden;
-        background-color: #000;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: #fff;
-        transition: background 1.5s ease;
-      }
+<style>
+body {
+    background-color: #001A46;
+    font-family: 'Scheherazade', serif;
+    color: white;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
 
-      img, video, iframe, table, div {
-        max-width: 100%;
-        height: auto;
-      }
+.container {
+    width: 280px;
+    height: 500px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
 
-      #container {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-      }
+.img {
+    width: 150px;
+    margin-bottom: 20px;
+    display: none;
+    border-radius: 20px;
+}
 
-      /* Center text */
-      #centerText {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: clamp(24px, 8vw, 64px); /* متجاوب حسب حجم الشاشة */
-        font-weight: bold;
-        color: #fff;
-        text-shadow: 0 0 15px rgba(255,255,255,0.7);
-        pointer-events: none;
-        z-index: 10;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      }
+.text {
+    font-size: 20px;
+    color: #ecf0f1;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
 
-      /* Glow overlay */
-      .glow {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        mix-blend-mode: screen;
-        opacity: 0.75;
-        transition: background 1.5s ease;
-      }
+.next-btn, .music-btn {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 25px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
 
-      /* Controls */
-      #controls {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 20px;
-        z-index: 100;
-        border: 1px solid;
-        border-radius: 16px;
-        padding: 10px 20px;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-        transition: background 1.5s ease, border-color 1.5s ease;
-      }
+.next-btn { background-color: #3498db; }
+.music-btn { background-color: #27ae60; }
 
-      #theme-selector,
-      #action-selector {
-        display: flex;
-        gap: 10px;
-      }
+.next-btn:active,
+.music-btn:active {
+    transform: translateY(4px);
+}
 
-      .separator {
-        width: 1px;
-        height: 24px;
-        background-color: rgba(255, 255, 255, 0.2);
-      }
+.animate {
+    animation: pop 0.4s ease;
+}
 
-      .theme-btn,
-      .action-btn {
-        padding: 6px 14px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        background: rgba(255, 255, 255, 0.1);
-        color: rgba(255, 255, 255, 0.8);
-        border-radius: 12px;
-        cursor: pointer;
-        transition: background 0.3s, border-color 0.3s, color 0.3s;
-        font-size: 13px;
-        font-weight: 300;
-      }
+@keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
 
-      .theme-btn:hover,
-      .action-btn:hover {
-        background: rgba(255, 255, 255, 0.2);
-        border-color: rgba(255, 255, 255, 0.4);
-      }
+.snow-circle {
+    position: absolute;
+    top: -20px;
+    background-color: white;
+    border-radius: 50%;
+    opacity: 0.5;
+    filter: blur(2px);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    z-index: 0;
+}
 
-      .theme-btn.active,
-      .action-btn.active {
-        color: #fff;
-        font-weight: 500;
-      }
+.snow-image {
+    position: absolute;
+    top: -120px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.9;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    z-index: 1;
+}
 
-      .toggle-option {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
+@keyframes fall {
+    0% { transform: translateY(-100px); opacity: 1; }
+    100% { transform: translateY(110vh); opacity: 0; }
+}
+</style>
+</head>
 
-      .toggle-option label[for='animateToggle'] {
-        cursor: pointer;
-        font-size: 13px;
-        font-weight: 300;
-        color: rgba(255, 255, 255, 0.9);
-      }
+<body>
 
-      .toggle-switch {
-        position: relative;
-        display: inline-block;
-        width: 46px;
-        height: 24px;
-      }
-      .toggle-switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-      }
-      .toggle-slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        transition: 0.3s;
-        border-radius: 24px;
-      }
-      .toggle-slider:before {
-        position: absolute;
-        content: '';
-        height: 18px;
-        width: 18px;
-        left: 3px;
-        bottom: 3px;
-        background-color: white;
-        transition: 0.3s;
-        border-radius: 50%;
-      }
-      input:checked + .toggle-slider:before {
-        transform: translateX(22px);
-      }
+<div class="container">
 
-      /* Responsive */
-      @media (max-width: 768px) {
-        #controls {
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 10px;
-          padding: 10px;
-          width: auto;
-          bottom: 15px;
-        }
-        .separator {
-          display: none;
-        }
-      }
-    </style>
-  </head>
+<img src="https://www.dropbox.com/scl/fi/tf6hgaoh7dscgx1zdln6d/1772818397167.png?rlkey=wigt1g4pivl8zzxvh4lidcd2d&st=rhua3mag&dl=1" class="img" id="img1">
 
-  <body>
-    <div id="container"></div>
-    <div class="glow"></div>
-    <div id="controls"></div>
+<img src="https://www.dropbox.com/scl/fi/o8v0q64qvy3vujyhn1u82/1772818430539.png?rlkey=btiq96181vhyrf11y8lfjklbm&st=8ig49ln7&dl=1" class="img" id="img2">
 
-    <div id="centerText">ديما</div>
+<div class="text" id="text"></div>
 
-    <script type="module">
-      import * as THREE from 'three';
-      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-      import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+<button class="music-btn" id="musicBtn">تشغيل الموسيقى</button>
+<button class="next-btn" id="nextBtn">التالي</button>
 
-      let scene, camera, renderer, particles, composer, controls;
-      let time = 0;
-      let isAnimationEnabled = true;
-      let currentTheme = 'molten';
-      let morphTarget = 0;
-      let morphProgress = 0;
-      const particleCount = 10000;
+</div>
 
-      // باقي الكود (الثيمات، المسارات، createParticleSystem، animateParticles...) يبقى كما هو
+<audio id="bgMusic" loop>
+<source src="https://www.dropbox.com/scl/fi/7hewin8efpdf3o4w92zsj/Best-Part-Edit-Audio?rlkey=70jgiy8s9ypho0pdjraqydqos&st=it619y54&dl=1" type="audio/mpeg">
+</audio>
 
-      document.addEventListener('DOMContentLoaded', init);
+<script>
 
-      function onWindowResize() {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+let texts = [
+"كل عام و انتي بخير ديما (مرجانتي) 🖤",
+"حبيت اكون اول شخص يعايدك قبل الكل",
+"انتي اول و افضل انسانة عرفتها",
+"زهرة الساكورا بترمز للحظات الجميلة و السريعة و معناها العلاقة القصيرة في الزمن لكنها عميقة جداً",
+"و زهرة الهيبسوكس بتعبر عن العلاقات الطبيعية اللي ما فيها تصنع أو مصالح و بترمز للمشاعر الصادقة والدفء ركزي على كلمة دفء",
+"و هذي كانت هديتي لك صح ماكتبت كثير اشياء بس انا ماصرلي اعرفك اسبوع فااا عشان كذا",
+"الحياة بحاجة الى هداية و بحاجة إلى اشخاص يضيفو الدفء لحياتنا و قد تكوني انتي من هذه الأشخاص دائما كوني محترمة اتجاه نفسك و اعطيها اهمية ف لا احد هنا لا يوجد له فائدة او لا يوجد له اهمية حتى و ان لم يهتمو الاشخاص بشانك ف هذا لا يعني انكِ لستِ مهمة قد يكون الاشخاص غير مقدرين لأهميتك",
+"و في النهاية كل عام و انتي بخير و اتمنالك النجاح بالتخصص حقك و اتمنالك السعادة في حياتك"
+];
 
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
+let index = 0;
 
-        renderer.setSize(width, height);
-        composer.setSize(width, height);
+let textDiv = document.getElementById("text");
+let img1 = document.getElementById("img1");
+let img2 = document.getElementById("img2");
 
-        // تكبير الكاميرا للجوال
-        if(width < 768) {
-          camera.fov = 75;
-        } else {
-          camera.fov = 60;
-        }
-        camera.updateProjectionMatrix();
-      }
+let music = document.getElementById("bgMusic");
+let nextBtn = document.getElementById("nextBtn");
+let musicBtn = document.getElementById("musicBtn");
 
-      // تابع animate() والدوال الأخرى كما هي
-    </script>
-  </body>
+function showContent() {
+
+    img1.style.display = "none";
+    img2.style.display = "none";
+
+    img1.classList.remove("animate");
+    img2.classList.remove("animate");
+    textDiv.classList.remove("animate");
+
+    if (index === 3) {
+        img1.style.display = "block";
+        img1.classList.add("animate");
+    }
+
+    if (index === 4) {
+        img2.style.display = "block";
+        img2.classList.add("animate");
+    }
+
+    textDiv.innerText = texts[index];
+    textDiv.classList.add("animate");
+}
+
+function nextText() {
+    if (index < texts.length - 1) {
+        index++;
+        showContent();
+    }
+}
+
+function playMusic() {
+    music.play().catch(e => console.log("تفاعل المستخدم مطلوب لتشغيل الموسيقى"));
+}
+
+showContent();
+
+nextBtn.addEventListener("click", nextText);
+musicBtn.addEventListener("click", playMusic);
+
+const SNOW_COUNT = 40;
+const FLOWER_COUNT = 17;
+
+const IMAGE_PATH = "https://www.dropbox.com/scl/fi/sk5foa69r4t9cae3vihtn/1772818222612.png?rlkey=bhctksa4x9uhev6a68829d7ff&st=zabl67u4&dl=1";
+const IMAGE_PATH2 = "https://www.dropbox.com/scl/fi/fwj7juykcru1f78v4zw67/1772818313526.png?rlkey=7rc4g92nn31m6f18tzznv1ec5&st=dklx2k81&dl=1";
+
+for (let i = 0; i < SNOW_COUNT; i++) {
+
+    const dot = document.createElement("div");
+    dot.className = "snow-circle";
+
+    const size = 4 + Math.random() * 7;
+
+    dot.style.width = size + "px";
+    dot.style.height = size + "px";
+
+    dot.style.left = Math.random() * 100 + "vw";
+
+    dot.style.animationDuration = 12 + Math.random() * 8 + "s";
+    dot.style.animationDelay = Math.random() * 10 + "s";
+
+    dot.style.opacity = 0.3 + Math.random() * 0.5;
+
+    document.body.appendChild(dot);
+}
+
+for (let i = 0; i < FLOWER_COUNT; i++) {
+
+    const img = document.createElement("div");
+    img.className = "snow-image";
+
+    const size = 60 + Math.random() * 40;
+
+    img.style.width = size + "px";
+    img.style.height = size + "px";
+
+    img.style.backgroundImage = `url(${IMAGE_PATH})`;
+
+    img.style.left = Math.random() * 100 + "vw";
+
+    img.style.animationDuration = 6 + Math.random() * 4 + "s";
+    img.style.animationDelay = Math.random() * 5 + "s";
+
+    img.style.opacity = 0.8 + Math.random() * 0.2;
+
+    document.body.appendChild(img);
+}
+
+for (let i = 0; i < FLOWER_COUNT; i++) {
+
+    const img = document.createElement("div");
+    img.className = "snow-image";
+
+    const size = 60 + Math.random() * 40;
+
+    img.style.width = size + "px";
+    img.style.height = size + "px";
+
+    img.style.backgroundImage = `url(${IMAGE_PATH2})`;
+
+    img.style.left = Math.random() * 100 + "vw";
+
+    img.style.animationDuration = 6 + Math.random() * 4 + "s";
+    img.style.animationDelay = Math.random() * 5 + "s";
+
+    img.style.opacity = 0.8 + Math.random() * 0.2;
+
+    document.body.appendChild(img);
+}
+
+</script>
+
+</body>
 </html>
