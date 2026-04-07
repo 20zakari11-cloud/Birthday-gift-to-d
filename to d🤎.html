@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Heart and Star Animation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Import map for three.js modules -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        max-width: 100vw;
+        overflow-x: hidden;
+        background-color: #000;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #fff;
+        transition: background 1.5s ease;
+      }
+
+      img, video, iframe, table, div {
+        max-width: 100%;
+        height: auto;
+      }
+
+      #container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Center text */
+      #centerText {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: clamp(24px, 8vw, 64px); /* متجاوب حسب حجم الشاشة */
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 0 0 15px rgba(255,255,255,0.7);
+        pointer-events: none;
+        z-index: 10;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      /* Glow overlay */
+      .glow {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        opacity: 0.75;
+        transition: background 1.5s ease;
+      }
+
+      /* Controls */
+      #controls {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 20px;
+        z-index: 100;
+        border: 1px solid;
+        border-radius: 16px;
+        padding: 10px 20px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        transition: background 1.5s ease, border-color 1.5s ease;
+      }
+
+      #theme-selector,
+      #action-selector {
+        display: flex;
+        gap: 10px;
+      }
+
+      .separator {
+        width: 1px;
+        height: 24px;
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .theme-btn,
+      .action-btn {
+        padding: 6px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.8);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.3s, border-color 0.3s, color 0.3s;
+        font-size: 13px;
+        font-weight: 300;
+      }
+
+      .theme-btn:hover,
+      .action-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+
+      .theme-btn.active,
+      .action-btn.active {
+        color: #fff;
+        font-weight: 500;
+      }
+
+      .toggle-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .toggle-option label[for='animateToggle'] {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 24px;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transition: 0.3s;
+        border-radius: 24px;
+      }
+      .toggle-slider:before {
+        position: absolute;
+        content: '';
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+      }
+      input:checked + .toggle-slider:before {
+        transform: translateX(22px);
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        #controls {
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 10px;
+          padding: 10px;
+          width: auto;
+          bottom: 15px;
+        }
+        .separator {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="container"></div>
+    <div class="glow"></div>
+    <div id="controls"></div>
+
+    <div id="centerText">ديما</div>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+      import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+      let scene, camera, renderer, particles, composer, controls;
+      let time = 0;
+      let isAnimationEnabled = true;
+      let currentTheme = 'molten';
+      let morphTarget = 0;
+      let morphProgress = 0;
+      const particleCount = 10000;
+
+      // باقي الكود (الثيمات، المسارات، createParticleSystem، animateParticles...) يبقى كما هو
+
+      document.addEventListener('DOMContentLoaded', init);
+
+      function onWindowResize() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(width, height);
+        composer.setSize(width, height);
+
+        // تكبير الكاميرا للجوال
+        if(width < 768) {
+          camera.fov = 75;
+        } else {
+          camera.fov = 60;
+        }
+        camera.updateProjectionMatrix();
+      }
+
+      // تابع animate() والدوال الأخرى كما هي
+    </script>
+  </body>
+</html>
